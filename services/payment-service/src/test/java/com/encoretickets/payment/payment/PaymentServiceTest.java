@@ -1,0 +1,33 @@
+package com.encoretickets.payment.payment;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+
+import com.encoretickets.payment.booking.BookingClient;
+import com.encoretickets.payment.gateway.ChargeResult;
+import com.encoretickets.payment.gateway.PaymentGateway;
+
+class PaymentServiceTest {
+
+    private static final BigDecimal AMOUNT = new BigDecimal("280.00");
+
+    private final PaymentGateway gateway = mock(PaymentGateway.class);
+    private final BookingClient booking = mock(BookingClient.class);
+    private final PaymentService service = new PaymentService(gateway, booking);
+
+    @Test
+    void anApprovedPaymentConfirmsTheReservation() {
+        when(gateway.charge("tok_approved", AMOUNT)).thenReturn(ChargeResult.approved("ch_1"));
+
+        Payment payment = service.pay(new PaymentRequest("res-1", AMOUNT, "tok_approved"));
+
+        assertThat(payment.status()).isEqualTo(PaymentStatus.COMPLETED);
+        verify(booking).confirm("res-1");
+    }
+}
