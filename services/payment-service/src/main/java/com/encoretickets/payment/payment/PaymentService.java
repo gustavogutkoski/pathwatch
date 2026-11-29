@@ -1,6 +1,7 @@
 package com.encoretickets.payment.payment;
 
 import com.encoretickets.payment.booking.BookingClient;
+import com.encoretickets.payment.gateway.ChargeResult;
 import com.encoretickets.payment.gateway.PaymentGateway;
 
 public class PaymentService {
@@ -14,6 +15,10 @@ public class PaymentService {
     }
 
     public Payment pay(PaymentRequest request) {
+        ChargeResult charge = gateway.charge(request.cardToken(), request.amount());
+        if (!charge.approved()) {
+            return new Payment(PaymentStatus.DECLINED);
+        }
         booking.confirm(request.reservationId());
         return new Payment(PaymentStatus.COMPLETED);
     }

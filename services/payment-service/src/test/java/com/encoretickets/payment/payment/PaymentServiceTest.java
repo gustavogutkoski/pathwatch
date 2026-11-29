@@ -13,6 +13,9 @@ import com.encoretickets.payment.booking.BookingClient;
 import com.encoretickets.payment.gateway.ChargeResult;
 import com.encoretickets.payment.gateway.PaymentGateway;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+
 class PaymentServiceTest {
 
     private static final BigDecimal AMOUNT = new BigDecimal("280.00");
@@ -29,5 +32,15 @@ class PaymentServiceTest {
 
         assertThat(payment.status()).isEqualTo(PaymentStatus.COMPLETED);
         verify(booking).confirm("res-1");
+    }
+
+    @Test
+    void aDeclinedCardDoesNotConfirmTheReservation() {
+        when(gateway.charge("tok_declined", AMOUNT)).thenReturn(ChargeResult.declined());
+
+        Payment payment = service.pay(new PaymentRequest("res-1", AMOUNT, "tok_declined"));
+
+        assertThat(payment.status()).isEqualTo(PaymentStatus.DECLINED);
+        verify(booking, never()).confirm(any());
     }
 }
