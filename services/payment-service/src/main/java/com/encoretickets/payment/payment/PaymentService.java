@@ -1,6 +1,7 @@
 package com.encoretickets.payment.payment;
 
 import com.encoretickets.payment.booking.BookingClient;
+import com.encoretickets.payment.booking.ReservationExpiredException;
 import com.encoretickets.payment.gateway.ChargeResult;
 import com.encoretickets.payment.gateway.PaymentGateway;
 
@@ -19,7 +20,14 @@ public class PaymentService {
         if (!charge.approved()) {
             return new Payment(PaymentStatus.DECLINED);
         }
-        booking.confirm(request.reservationId());
+
+        try {
+            booking.confirm(request.reservationId());
+        } catch (ReservationExpiredException e) {
+            gateway.refund(charge.chargeId());
+            return new Payment(PaymentStatus.REFUNDED);
+        }
+
         return new Payment(PaymentStatus.COMPLETED);
     }
 }
