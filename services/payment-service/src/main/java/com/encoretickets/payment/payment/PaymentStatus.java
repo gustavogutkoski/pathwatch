@@ -3,5 +3,6 @@ package com.encoretickets.payment.payment;
 public enum PaymentStatus {
     COMPLETED,
     DECLINED,
-    REFUNDED
+    REFUNDED,
+    RESERVATION_EXPIRED
 }

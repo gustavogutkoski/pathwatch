@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import com.encoretickets.payment.booking.BookingClient;
 import com.encoretickets.payment.booking.ReservationExpiredException;
+import com.encoretickets.payment.booking.ReservationNotFoundException;
 import com.encoretickets.payment.gateway.ChargeResult;
 import com.encoretickets.payment.gateway.PaymentGateway;
 
@@ -54,6 +55,19 @@ class PaymentServiceTest {
         Payment payment = service.pay(new PaymentRequest("res-1", AMOUNT, "tok_approved"));
 
         assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(payment.refundReason()).isEqualTo(RefundReason.RESERVATION_EXPIRED);
+        verify(gateway).refund("ch_1");
+    }
+
+    @Test
+    void refundsTheChargeWhenTheReservationDoesNotExist() {
+        when(gateway.charge("tok_approved", AMOUNT)).thenReturn(ChargeResult.approved("ch_1"));
+        doThrow(new ReservationNotFoundException("res-1")).when(booking).confirm("res-1");
+
+        Payment payment = service.pay(new PaymentRequest("res-1", AMOUNT, "tok_approved"));
+
+        assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(payment.refundReason()).isEqualTo(RefundReason.RESERVATION_NOT_FOUND);
         verify(gateway).refund("ch_1");
     }
 }
