@@ -30,7 +30,7 @@ public class PaymentService {
         } catch (ReservationNotFoundException e) {
             return refund(charge, RefundReason.RESERVATION_NOT_FOUND);
         } catch (BookingUnavailableException e) {
-            return refund(charge, RefundReason.BOOKING_UNAVAILABLE);
+            return Payment.pending();
         }
 
         return Payment.completed();

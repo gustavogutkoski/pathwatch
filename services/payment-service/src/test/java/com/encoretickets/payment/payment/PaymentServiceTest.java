@@ -73,15 +73,14 @@ class PaymentServiceTest {
     }
 
     @Test
-    void refundsTheChargeWhenTheBookingServiceIsUnavailable() {
+    void leavesThePaymentPendingWhenTheBookingServiceIsUnavailable() {
         when(gateway.charge("tok_approved", AMOUNT)).thenReturn(ChargeResult.approved("ch_1"));
         doThrow(new BookingUnavailableException(new RuntimeException("connection refused")))
                 .when(booking).confirm("res-1");
 
         Payment payment = service.pay(new PaymentRequest("res-1", AMOUNT, "tok_approved"));
 
-        assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
-        assertThat(payment.refundReason()).isEqualTo(RefundReason.BOOKING_UNAVAILABLE);
-        verify(gateway).refund("ch_1");
+        assertThat(payment.status()).isEqualTo(PaymentStatus.CONFIRMATION_PENDING);
+        verify(gateway, never()).refund(any());
     }
 }

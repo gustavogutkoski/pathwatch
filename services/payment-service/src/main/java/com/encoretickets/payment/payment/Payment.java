@@ -13,4 +13,8 @@ public record Payment(PaymentStatus status, RefundReason refundReason) {
     public static Payment refunded(RefundReason reason) {
         return new Payment(PaymentStatus.REFUNDED, reason);
     }
+
+    public static Payment pending() {
+        return new Payment(PaymentStatus.CONFIRMATION_PENDING, null);
+    }
 }
