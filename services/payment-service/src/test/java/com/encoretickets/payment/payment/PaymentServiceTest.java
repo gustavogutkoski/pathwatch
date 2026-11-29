@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 import com.encoretickets.payment.booking.BookingClient;
+import com.encoretickets.payment.booking.BookingUnavailableException;
 import com.encoretickets.payment.booking.ReservationExpiredException;
 import com.encoretickets.payment.booking.ReservationNotFoundException;
 import com.encoretickets.payment.gateway.ChargeResult;
@@ -68,6 +69,19 @@ class PaymentServiceTest {
 
         assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
         assertThat(payment.refundReason()).isEqualTo(RefundReason.RESERVATION_NOT_FOUND);
+        verify(gateway).refund("ch_1");
+    }
+
+    @Test
+    void refundsTheChargeWhenTheBookingServiceIsUnavailable() {
+        when(gateway.charge("tok_approved", AMOUNT)).thenReturn(ChargeResult.approved("ch_1"));
+        doThrow(new BookingUnavailableException(new RuntimeException("connection refused")))
+                .when(booking).confirm("res-1");
+
+        Payment payment = service.pay(new PaymentRequest("res-1", AMOUNT, "tok_approved"));
+
+        assertThat(payment.status()).isEqualTo(PaymentStatus.REFUNDED);
+        assertThat(payment.refundReason()).isEqualTo(RefundReason.BOOKING_UNAVAILABLE);
         verify(gateway).refund("ch_1");
     }
 }

@@ -1,6 +1,7 @@
 package com.encoretickets.payment.payment;
 
 import com.encoretickets.payment.booking.BookingClient;
+import com.encoretickets.payment.booking.BookingUnavailableException;
 import com.encoretickets.payment.booking.ReservationExpiredException;
 import com.encoretickets.payment.booking.ReservationNotFoundException;
 import com.encoretickets.payment.gateway.ChargeResult;
@@ -28,6 +29,8 @@ public class PaymentService {
             return refund(charge, RefundReason.RESERVATION_EXPIRED);
         } catch (ReservationNotFoundException e) {
             return refund(charge, RefundReason.RESERVATION_NOT_FOUND);
+        } catch (BookingUnavailableException e) {
+            return refund(charge, RefundReason.BOOKING_UNAVAILABLE);
         }
 
         return Payment.completed();
